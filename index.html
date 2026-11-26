@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokédex</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--red:#c8242b;--red2:#8f1219;--ink:#1d1d2b;--lcd:#9bbc0f;--lcd2:#8bac0f;--lcd3:#306230;--lcd4:#0f380f;--paper:#f4efe0;--font:'Press Start 2P',ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--lcd4);font-family:var(--font);font-size:10px;line-height:1.6}
+img{image-rendering:pixelated}
+header{background:var(--red);border-bottom:6px solid var(--red2);padding:14px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.lens{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bfeaff,#2a8fd6 55%,#124e86);border:4px solid #fff;box-shadow:0 0 0 4px var(--ink)}
+h1{margin:0;font-size:18px;color:#fff;text-shadow:3px 3px 0 var(--ink)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;flex:1;justify-content:flex-end}
+input,select,button{font-family:var(--font);font-size:10px;padding:10px;border:3px solid var(--ink);background:var(--lcd);color:var(--lcd4);border-radius:0}
+input{min-width:200px;flex:1;max-width:320px}
+button{cursor:pointer;background:var(--paper)}
+button:hover,button.on{background:#ffd23f}
+:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:18px 12px 60px}
+#status{color:var(--lcd);text-align:center;padding:10px;min-height:34px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--lcd);border:4px solid var(--ink);box-shadow:4px 4px 0 var(--red);padding:8px;text-align:center;cursor:pointer;position:relative;font:inherit;color:var(--lcd4)}
+.card:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--red)}
+.card img{width:96px;height:96px}
+.card .n{font-size:8px;color:var(--lcd3)}
+.card .nm{text-transform:capitalize;font-size:9px;margin:4px 0;word-break:break-word}
+.fav{position:absolute;top:4px;right:6px;font-size:14px;color:var(--red)}
+.types{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.t{font-size:7px;padding:3px 5px;color:#fff;border:2px solid var(--ink);text-shadow:1px 1px 0 #0006}
+#more{display:block;margin:20px auto}
+dialog{border:6px solid var(--ink);background:var(--red);padding:0;max-width:640px;width:calc(100% - 20px);max-height:92vh;overflow:auto;box-shadow:8px 8px 0 #0008}
+dialog::backdrop{background:#000a}
+.d-top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#fff}
+.d-top h2{margin:0;font-size:14px;text-transform:capitalize;text-shadow:2px 2px 0 var(--ink)}
+.screen{background:var(--lcd);margin:0 12px;border:5px solid var(--ink);padding:12px}
+.sprite{display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--lcd2);border:3px solid var(--lcd3);padding:10px}
+.sprite img{width:192px;height:192px}
+.row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.row button{font-size:8px;padding:7px}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.info div{background:var(--lcd2);border:2px solid var(--lcd3);padding:6px}
+.info b{display:block;font-size:8px;color:var(--lcd3)}
+.desc{background:var(--lcd2);border:2px solid var(--lcd3);padding:10px;font-size:9px;line-height:1.9}
+.stat{display:grid;grid-template-columns:90px 34px 1fr;gap:6px;align-items:center;margin:5px 0;font-size:8px}
+.bar{height:10px;background:var(--lcd3)}.bar i{display:block;height:100%;background:var(--lcd4)}
+h3{font-size:10px;margin:14px 0 6px}
+.evo{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+.evo button{padding:4px;font-size:7px;text-transform:capitalize}
+.evo img{width:64px;height:64px;display:block}
+.nav{display:flex;justify-content:space-between;padding:12px}
+@media (prefers-reduced-motion:no-preference){.card{transition:transform .1s,box-shadow .1s}}
+.chips{display:flex;gap:4px;flex-wrap:wrap}.chips small{margin-left:3px;opacity:.9}
+.eff{font-size:8px;margin:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.eff>b{min-width:24px}
+.ab{font-size:8px;margin:6px 0;line-height:1.8}.ab b{text-transform:capitalize}
+details{margin:10px 0;background:var(--lcd2);border:2px solid var(--lcd3);padding:8px}summary{cursor:pointer;font-size:9px}
+.mv{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.mv span{background:var(--lcd);border:2px solid var(--lcd3);padding:3px 5px;font-size:7px;text-transform:capitalize}
+</style>
+</head>
+<body>
+<header>
+  <div class="lens" aria-hidden="true"></div>
+  <h1>POKÉDEX</h1>
+  <div class="controls">
+    <input id="q" type="search" placeholder="Nombre o número…" aria-label="Buscar Pokémon" autocomplete="off">
+    <select id="gen" aria-label="Generación"></select>
+    <select id="type" aria-label="Tipo"><option value="">Todos los tipos</option></select>
+    <button id="favBtn" aria-pressed="false">★ Favoritos</button>
+    <button id="rnd">🎲 Al azar</button>
+    <button id="upd" title="Buscar Pokémon o megas nuevos">↻ Novedades</button>
+  </div>
+</header>
+<main>
+  <div id="status" role="status">Cargando Pokédex…</div>
+  <div id="grid"></div>
+  <button id="more" hidden>Cargar más</button>
+</main>
+<dialog id="dlg" aria-label="Ficha del Pokémon"></dialog>
+
+<script>
+const API='https://pokeapi.co/api/v2/', SP='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/';
+const TYPES={normal:['Normal','#a8a878'],fire:['Fuego','#f08030'],water:['Agua','#6890f0'],electric:['Eléctrico','#d4a800'],grass:['Planta','#48a038'],ice:['Hielo','#58b8b8'],fighting:['Lucha','#c03028'],poison:['Veneno','#a040a0'],ground:['Tierra','#b8913a'],flying:['Volador','#8870d8'],psychic:['Psíquico','#f85888'],bug:['Bicho','#8a9a10'],rock:['Roca','#a08820'],ghost:['Fantasma','#705898'],dragon:['Dragón','#7038f8'],dark:['Siniestro','#705848'],steel:['Acero','#8888a8'],fairy:['Hada','#d06a8c'],stellar:['Astral','#40b5a5']};
+const STATS={hp:'PS',attack:'Ataque',defense:'Defensa','special-attack':'At. Esp.','special-defense':'Def. Esp.',speed:'Velocidad'};
+const COLOR={black:'Negro',blue:'Azul',brown:'Marrón',gray:'Gris',green:'Verde',pink:'Rosa',purple:'Morado',red:'Rojo',white:'Blanco',yellow:'Amarillo'};
+const GROWTH={slow:'Lento',medium:'Medio','medium-slow':'Medio-lento',fast:'Rápido','slow-then-very-fast':'Errático','fast-then-very-slow':'Fluctuante'};
+const EGG={monster:'Monstruo',water1:'Agua 1',bug:'Bicho',flying:'Volador',ground:'Campo',fairy:'Hada',plant:'Planta',humanshape:'Humanoide',water3:'Agua 3',mineral:'Mineral',indeterminate:'Amorfo',water2:'Agua 2',ditto:'Ditto',dragon:'Dragón','no-eggs':'Sin huevos'};
+const HAB={cave:'Cueva',forest:'Bosque',grassland:'Pradera',mountain:'Montaña',rare:'Raro','rough-terrain':'Terreno escabroso',sea:'Mar',urban:'Urbano','waters-edge':'Orilla del agua'};
+const MEGA=/-mega(-[xyz])?$/;
+const $=s=>document.querySelector(s), cache={};
+let all=[],mega=[],GENS=[],TL=[],list=[],shown=0,favs=[],favOnly=false,curNav={pv:0,nx:0},counts='';
+try{favs=JSON.parse(localStorage.getItem('favs')||'[]')}catch(e){}
+const saveFavs=()=>{try{localStorage.setItem('favs',JSON.stringify(favs))}catch(e){}};
+const idOf=u=>+u.split('/').filter(Boolean).pop();
+const sprite=(id,kind='')=>`${SP}pokemon/${kind}${id}.png`;
+const pad=n=>n>10000?'MEGA':'#'+String(n).padStart(4,'0');
+const cap=x=>x.replace(/-/g,' ').replace(/^./,c=>c.toUpperCase());
+const get=async(u,fresh)=>(!fresh&&cache[u])||(cache[u]=await (await fetch(u)).json());
+const typeChip=(t,x='')=>`<span class="t" style="background:${TYPES[t]?.[1]||'#777'}">${TYPES[t]?.[0]||cap(t)}${x?`<small>${x}</small>`:''}</span>`;
+const tr=(arr,l='es')=>arr.find(n=>n.language.name===l);
+
+/* Carga dinámica: todo (Pokémon, megas, generaciones, tipos) sale de la API; si añaden algo nuevo aparece solo */
+async function init(fresh){
+  try{
+    const [sc,pc,gl,tl]=await Promise.all([get(API+'pokemon-species?limit=1',1),get(API+'pokemon?limit=1',1),get(API+'generation',1),get(API+'type',1)]);
+    const key=[sc.count,pc.count,gl.count,tl.count].join('-');
+    if(fresh&&key===counts)return 'same';
+    const [sp,mp,gens]=await Promise.all([get(API+`pokemon-species?limit=${sc.count}`,1),get(API+`pokemon?limit=${pc.count}&offset=10000`,1),Promise.all(gl.results.map(g=>get(g.url,1)))]);
+    all=sp.results.map(r=>({id:idOf(r.url),name:r.name})).sort((a,b)=>a.id-b.id);
+    mega=mp.results.filter(x=>MEGA.test(x.name)).map(x=>({id:idOf(x.url),name:x.name}));
+    GENS=gens.map(g=>{const ids=g.pokemon_species.map(x=>idOf(x.url));return [g.name.replace('generation-','').toUpperCase()+(g.main_region?' · '+cap(g.main_region.name):''),Math.min(...ids),Math.max(...ids)]}).filter(g=>isFinite(g[1])).sort((a,b)=>a[1]-b[1]);
+    TL=tl.results.map(t=>t.name).filter(t=>!['unknown','shadow'].includes(t));
+    counts=key;
+    try{localStorage.setItem('pdx',JSON.stringify({all,mega,GENS,TL,counts}))}catch(e){}
+    build();return 'new';
+  }catch(e){
+    if(all.length)return 'err';
+    try{const c=JSON.parse(localStorage.getItem('pdx'));({all,mega,GENS,TL,counts}=c);build();$('#status').textContent+=' (sin conexión: datos guardados)';return 'cache'}
+    catch(x){$('#status').textContent='No se pudo conectar con PokeAPI. Revisa tu conexión y recarga.';return 'err'}
+  }
+}
+function build(){
+  const gs=$('#gen'),ts=$('#type'),gv=gs.value,tv=ts.value;
+  gs.innerHTML='';gs.add(new Option('Todas las generaciones','all'));
+  GENS.forEach((g,i)=>gs.add(new Option(g[0],i)));gs.add(new Option('Megaevoluciones','mega'));
+  ts.innerHTML='<option value="">Todos los tipos</option>';
+  TL.forEach(t=>ts.add(new Option(TYPES[t]?.[0]||cap(t),t)));
+  gs.value=gv||'all';if(!gs.value)gs.value='all';ts.value=tv;refresh();
+}
+async function refresh(){
+  const q=$('#q').value.trim().toLowerCase().replace(/^#/,''),gv=$('#gen').value,isMega=gv==='mega',tp=$('#type').value;
+  const [a,b]=(isMega||gv==='all'||!GENS[gv])?[0,1e9]:[GENS[gv][1],GENS[gv][2]];
+  let ids=null;
+  if(tp){$('#status').textContent='Filtrando por tipo…';try{const d=await get(API+'type/'+tp);ids=new Set(d.pokemon.map(p=>idOf(p.pokemon.url)))}catch(e){}}
+  list=(isMega?mega:all).filter(p=>p.id>=a&&p.id<=b&&(!ids||ids.has(p.id))&&(!favOnly||favs.includes(p.id))&&(!q||p.name.includes(q)||String(p.id)===q));
+  $('#grid').innerHTML='';shown=0;more();
+}
+function more(){
+  const next=list.slice(shown,shown+60);
+  $('#grid').insertAdjacentHTML('beforeend',next.map(p=>`<button class="card" data-id="${p.id}"><span class="fav">${favs.includes(p.id)?'★':''}</span><img loading="lazy" width="96" height="96" src="${sprite(p.id)}" alt="${p.name}"><div class="n">${pad(p.id)}</div><div class="nm">${p.name.replace(/-/g,' ')}</div></button>`).join(''));
+  shown+=next.length;$('#more').hidden=shown>=list.length;
+  $('#status').textContent=list.length?`${list.length} Pokémon · ${all.length} en la Pokédex`:(favOnly?'Aún no tienes favoritos. Ábrelos y pulsa ☆.':'Ningún Pokémon coincide con la búsqueda.');
+}
+const evoCond=d=>d.min_level?'Nv. '+d.min_level:d.item?cap(d.item.name):d.trigger?.name==='trade'?'Intercambio':d.min_happiness?'Felicidad'+(d.time_of_day?' ('+(d.time_of_day==='day'?'día':'noche')+')':''):d.known_move?'Mov. '+cap(d.known_move.name):'';
+
+async function open(id){
+  const dlg=$('#dlg');
+  dlg.innerHTML='<div class="d-top"><h2>Cargando…</h2></div>';if(!dlg.open)dlg.showModal();
+  try{
+    const p=await get(API+'pokemon/'+id),s=await get(p.species.url),sid=s.id;
+    const [ab,td]=await Promise.all([Promise.all(p.abilities.map(a=>get(a.ability.url))),Promise.all(p.types.map(t=>get(t.type.url)))]);
+    const mg=MEGA.exec(p.name),es0=tr(s.names)?.name||cap(s.name);
+    const lab=n=>{const m=MEGA.exec(n);return n===s.name?'Base':m?'Mega'+(m[1]?' '+m[1].slice(1).toUpperCase():''):cap(n.replace(s.name+'-',''))};
+    const es=p.name===s.name?es0:(mg?lab(p.name).replace('Mega','Mega '+es0):es0+' ('+lab(p.name)+')');
+    const forms=s.varieties.length>1?`<div class="row" id="forms">${s.varieties.map(v=>{const vi=idOf(v.pokemon.url);return `<button data-id="${vi}" class="${vi===id?'on':''}">${lab(v.pokemon.name)}</button>`}).join('')}</div>`:'';
+    const flav=(s.flavor_text_entries.filter(f=>f.language.name==='es').pop()||s.flavor_text_entries.find(f=>f.language.name==='en')||{flavor_text:'Sin descripción.'}).flavor_text.replace(/[\n\f]/g,' ');
+    const genus=(tr(s.genera)||tr(s.genera,'en')||{genus:''}).genus;
+    const max=Math.max(...p.stats.map(x=>x.base_stat),100),total=p.stats.reduce((a,x)=>a+x.base_stat,0);
+    /* efectividad de tipos */
+    const m={};td.forEach(t=>{const d=t.damage_relations;d.double_damage_from.forEach(x=>m[x.name]=(m[x.name]??1)*2);d.half_damage_from.forEach(x=>m[x.name]=(m[x.name]??1)*.5);d.no_damage_from.forEach(x=>m[x.name]=(m[x.name]??1)*0)});
+    const eff=(l,f)=>{const k=Object.keys(m).filter(f);return k.length?`<div class="eff"><b>${l}</b><span class="chips">${k.map(t=>typeChip(t)).join('')}</span></div>`:''};
+    /* movimientos */
+    const lv=[],cnt={};
+    p.moves.forEach(mv=>{const d=mv.version_group_details.at(-1);cnt[d.move_learn_method.name]=(cnt[d.move_learn_method.name]||0)+1;if(d.move_learn_method.name==='level-up')lv.push([d.level_learned_at,mv.move.name])});
+    lv.sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1]));
+    const abilities=ab.map((a,i)=>`<div class="ab"><b>${tr(a.names)?.name||cap(a.name)}${p.abilities[i].is_hidden?' (oculta)':''}</b>: ${(a.flavor_text_entries.filter(f=>f.language.name==='es').pop()?.flavor_text||a.effect_entries.find(e=>e.language.name==='en')?.short_effect||'').replace(/[\n\f]/g,' ')}</div>`).join('');
+    const ev=p.stats.filter(x=>x.effort).map(x=>x.effort+' '+(STATS[x.stat.name]||x.stat.name)).join(', ');
+    const gr=s.gender_rate<0?'Sin género':`♂ ${100-s.gender_rate*12.5}% · ♀ ${s.gender_rate*12.5}%`;
+    const tag=s.is_legendary?'Legendario':s.is_mythical?'Mítico':s.is_baby?'Bebé':'Normal';
+    const I=(k,v)=>v||v===0?`<div><b>${k}</b>${v}</div>`:'';
+    dlg.innerHTML=`
+    <div class="d-top"><h2>${pad(sid)} ${es}</h2><button id="x" aria-label="Cerrar">✕</button></div>
+    <div class="screen">
+      <div class="sprite"><img id="big" src="${sprite(id)}" alt="${es}">
+        <div class="row" id="views">
+          <button data-k="" class="on">Frente</button><button data-k="back/">Espalda</button>
+          <button data-k="shiny/">Shiny</button><button data-k="back/shiny/">Shiny esp.</button>
+          ${id<=151?`<button data-k="versions/generation-i/red-blue/transparent/">Clásico Gen I</button>`:''}
+          <button id="cry">🔊 Grito</button><button id="fav">${favs.includes(id)?'★ Favorito':'☆ Favorito'}</button>
+        </div></div>
+      ${forms}
+      <div class="row">${p.types.map(t=>typeChip(t.type.name)).join('')}</div>
+      <div class="info">
+        ${I('Especie',genus)}${I('Altura',p.height/10+' m')}${I('Peso',p.weight/10+' kg')}${I('Categoría',tag)}
+        ${I('Generación',s.generation?.name.replace('generation-','').toUpperCase())}${I('Color',COLOR[s.color?.name]||'')}
+        ${I('Hábitat',HAB[s.habitat?.name]||'')}${I('Exp. base',p.base_experience)}${I('Crecimiento',GROWTH[s.growth_rate?.name]||'')}
+        ${I('Tasa de captura',s.capture_rate+' / 255')}${I('Felicidad base',s.base_happiness)}${I('Género',gr)}
+        ${I('Grupos huevo',s.egg_groups.map(g=>EGG[g.name]||cap(g.name)).join(', '))}${I('Eclosión',s.hatch_counter!=null?`${s.hatch_counter} ciclos (~${(s.hatch_counter+1)*255} pasos)`:'')}
+        ${I('EVs que da',ev)}${I('Objetos',p.held_items.map(h=>cap(h.item.name)).join(', '))}
+      </div>
+      <div class="desc">${flav}</div>
+      <h3>Habilidades</h3>${abilities}
+      <h3>Estadísticas base (total ${total})</h3>
+      ${p.stats.map(x=>`<div class="stat"><span>${STATS[x.stat.name]||x.stat.name}</span><span>${x.base_stat}</span><div class="bar"><i style="width:${x.base_stat/max*100}%"></i></div></div>`).join('')}
+      <h3>Daño que recibe</h3>
+      ${eff('x4',t=>m[t]>=4)}${eff('x2',t=>m[t]===2)}${eff('x½',t=>m[t]===.5)}${eff('x¼',t=>m[t]===.25)}${eff('x0',t=>m[t]===0)}
+      <h3>Evolución</h3><div class="evo" id="evo">…</div>
+      <details><summary>Movimientos (${p.moves.length})</summary>
+        <div class="ab">${Object.entries(cnt).map(([k,v])=>cap(k)+': '+v).join(' · ')}</div>
+        <div class="mv">${lv.map(([l,n])=>`<span>Nv.${l} ${n.replace(/-/g,' ')}</span>`).join('')||'<span>Sin movimientos por nivel</span>'}</div></details>
+      <details><summary>Aparece en ${p.game_indices.length} juegos</summary><div class="mv">${p.game_indices.map(g=>`<span>${g.version.name.replace(/-/g,' ')}</span>`).join('')}</div></details>
+    </div>
+    <div class="nav"><button id="prev">◀ Anterior</button><button id="next">Siguiente ▶</button></div>`;
+    $('#x').onclick=()=>dlg.close();
+    const k=list.findIndex(x=>x.id===id),ai=Math.max(0,all.findIndex(x=>x.id===sid));
+    curNav={pv:k>-1?list[(k-1+list.length)%list.length].id:all[(ai-1+all.length)%all.length].id,nx:k>-1?list[(k+1)%list.length].id:all[(ai+1)%all.length].id};
+    $('#prev').onclick=()=>open(curNav.pv);$('#next').onclick=()=>open(curNav.nx);
+    const fm=$('#forms');if(fm)fm.onclick=e=>{const b=e.target.closest('button[data-id]');if(b)open(+b.dataset.id)};
+    $('#views').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;
+      $('#views').querySelectorAll('button[data-k]').forEach(x=>x.classList.toggle('on',x===b));
+      const img=$('#big');img.onerror=()=>{img.alt='Sprite no disponible'};img.src=sprite(id,b.dataset.k)};
+    $('#cry').onclick=()=>{const u=p.cries?.latest||p.cries?.legacy;if(u)new Audio(u).play()};
+    $('#fav').onclick=e=>{favs=favs.includes(id)?favs.filter(f=>f!==id):[...favs,id];saveFavs();
+      e.target.textContent=favs.includes(id)?'★ Favorito':'☆ Favorito';
+      const c=document.querySelector(`.card[data-id="${id}"] .fav`);if(c)c.textContent=favs.includes(id)?'★':''};
+    evolutions(s);
+  }catch(e){dlg.innerHTML='<div class="d-top"><h2>Error al cargar</h2><button id="x">✕</button></div>';$('#x').onclick=()=>dlg.close()}
+}
+async function evolutions(s){
+  const box=$('#evo');
+  try{
+    const c=await get(s.evolution_chain.url),out=[];
+    (function walk(n){out.push(n.species.name+'|'+idOf(n.species.url)+'|'+(n.evolution_details[0]?evoCond(n.evolution_details[0]):''));n.evolves_to.forEach(walk)})(c.chain);
+    box.innerHTML=out.length<2?'<span>No evoluciona.</span>':out.map((o,i)=>{const [n,id,c]=o.split('|');return `${i?'→':''}<button data-id="${id}"><img src="${sprite(id)}" alt="${n}">${n}${c?'<br>'+c:''}</button>`}).join('');
+    box.onclick=e=>{const b=e.target.closest('button[data-id]');if(b)open(+b.dataset.id)};
+  }catch(e){box.textContent='—'}
+}
+$('#grid').onclick=e=>{const c=e.target.closest('.card');if(c)open(+c.dataset.id)};
+$('#more').onclick=more;
+let tm;$('#q').oninput=()=>{clearTimeout(tm);tm=setTimeout(refresh,200)};
+$('#gen').onchange=$('#type').onchange=refresh;
+$('#favBtn').onclick=e=>{favOnly=!favOnly;e.target.classList.toggle('on',favOnly);e.target.setAttribute('aria-pressed',favOnly);refresh()};
+$('#rnd').onclick=()=>{if(all.length)open(all[Math.floor(Math.random()*all.length)].id)};
+$('#upd').onclick=async()=>{$('#status').textContent='Buscando novedades…';const r=await init(true);if(r==='same'||r==='err')$('#status').textContent=r==='same'?`Ya estás al día · ${all.length} Pokémon, ${mega.length} megas`:'No se pudo comprobar. Inténtalo de nuevo.'};
+$('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
+$('#dlg').addEventListener('close',()=>{if(favOnly)refresh()});
+document.addEventListener('keydown',e=>{if(!$('#dlg').open)return;if(e.key==='ArrowRight')open(curNav.nx);if(e.key==='ArrowLeft')open(curNav.pv)});
+/* Comprobación automática de novedades: al volver a la pestaña y cada 30 min */
+setInterval(()=>init(true),30*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)init(true)});
+init();
+</script>
+</body>
+</html>
